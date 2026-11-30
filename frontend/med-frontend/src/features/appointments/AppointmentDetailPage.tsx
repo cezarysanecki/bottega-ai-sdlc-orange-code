@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { Typography, Button, Space, Spin, Alert, Card, Descriptions, Tag } from 'antd';
+import { Typography, Button, Space, Spin, Alert, Card, Collapse, Descriptions, Table, Tag } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { useAppointmentDetail } from './hooks/useAppointmentDetail';
 
@@ -105,25 +105,27 @@ export const AppointmentDetailPage = () => {
           </Descriptions>
         </Card>
 
-        <Card title="Provider Information">
-          <Descriptions column={2} bordered>
-            <Descriptions.Item label="Name">
-              {appointment.provider?.fullName || '-'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Provider Code">
-              {appointment.provider?.providerCode || '-'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Specialty">
-              {appointment.provider?.specialty || '-'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Office Room">
-              {appointment.provider?.officeRoom || '-'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Preferred Contact">
-              {appointment.provider?.preferredContact || '-'}
-            </Descriptions.Item>
-          </Descriptions>
-        </Card>
+        <Collapse
+          items={[
+            {
+              key: 'provider',
+              label: `Provider: ${appointment.provider?.fullName || '-'} (${appointment.provider?.providerCode || '-'})`,
+              children: (
+                <Table
+                  dataSource={appointment.provider ? [appointment.provider] : []}
+                  rowKey="providerCode"
+                  pagination={false}
+                  size="small"
+                  columns={[
+                    { title: 'Specialty', dataIndex: 'specialty', key: 'specialty', render: (v: string) => v || '-' },
+                    { title: 'Office Room', dataIndex: 'officeRoom', key: 'officeRoom', render: (v: string) => v || '-' },
+                    { title: 'Preferred Contact', dataIndex: 'preferredContact', key: 'preferredContact', render: (v: string) => v || '-' },
+                  ]}
+                />
+              ),
+            },
+          ]}
+        />
 
         {appointment.legacyNotes && (
           <Card title="Notes">
