@@ -13,3 +13,10 @@
 ## More
 - Setup and troubleshooting: `docs/runbook.md`.
 - Architecture: `docs/architecture.md`.
+
+## Explaining Code
+When explaining code, use this structure:
+- `## What it does`
+- `## Why it's built this way`
+- `## Known issues`
+- `## Related files`
