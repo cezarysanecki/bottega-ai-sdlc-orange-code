@@ -1,0 +1,64 @@
+orchestrator:
+  started_phase: phase-6
+  completed_phases: [phase-1, phase-2, phase-5, phase-6]
+  failed_phases: []
+  auto_fix_attempts:
+    phase-1: 0
+  options:
+    brainstorming_enabled: false
+    design_enabled: true
+  created: 2026-06-18
+  updated: 2026-06-18
+  task_path: .maister/tasks/research/2026-06-18-billing-rules-engine-alternatives
+  task_ids:
+    phase-1: "1"
+    phase-2: "2"
+    phase-3: "3"
+    phase-4: "4"
+    phase-5: "5"
+    phase-6: "6"
+
+task:
+  title: Modern alternatives to legacy BillingRulesEngine and migration paths
+  description: >
+    Research modern alternatives to the legacy BillingRulesEngine and how the project could migrate,
+    preserving current billing behavior while fitting the Spring Boot / Java 22 / PostgreSQL stack.
+  status: completed
+  tags: [billing, legacy, migration, rules-engine]
+  priority: medium
+
+research_context:
+  research_type: mixed
+  research_question: "What are modern alternatives to our legacy BillingRulesEngine and how could we migrate?"
+  scope:
+    included:
+      - Catalog of modern alternatives (rule engines, DSL, decision tables, data-driven config, plain-service refactor)
+      - Trade-off analysis against project constraints
+      - Migration strategies (strangler-fig, parallel-run/shadow, characterization tests)
+      - Concrete integration points in this codebase
+    excluded:
+      - Implementation/coding of the replacement
+      - Changing business pricing values
+      - Frontend changes beyond API-surface impact
+    constraints:
+      - Spring Boot monolith, Java 22 (no preview APIs)
+      - PostgreSQL 14, Flyway append-only migrations
+      - Constructor injection, feature-package layering, ./mvnw verify gate, >70% coverage
+      - Minimal-dependency preference
+      - Behavior preservation (no silent charge changes)
+  methodology: [current-state-characterization, constraint-mapping, options-survey, migration-design]
+  sources: [codebase, configuration, external, documentation]
+  confidence_level: high
+  gathering_strategy:
+    categories: [codebase, configuration, external, documentation]
+    count: 4
+    source: planner
+  project_doc_paths:
+    - .maister/docs/project/vision.md
+    - .maister/docs/project/roadmap.md
+    - .maister/docs/project/tech-stack.md
+    - .maister/docs/project/architecture.md
+  phase_summaries:
+    phase-1:
+      summary: "Gathered 4 categories. Key: Groovy hook is dead code (no @ImportResource), so +12.34 fallback always fires; only 5 of 24 PricingContext fields populated in production; weak test baseline (no golden tests); strangler seam = ChargeCalculator interface at InvoiceService.java:72; roadmap target = testable Java; strong simplicity bias; plain-Java + DB/Flyway tables is best-fit option."
+      steps_completed: ["step-1", "step-2", "step-3", "step-4"]
