@@ -13,6 +13,7 @@
 ## More
 - Setup and troubleshooting: `docs/runbook.md`.
 - Architecture: `docs/architecture.md`.
+- Maister project context and standards: `.maister/docs/INDEX.md`.
 
 ## Explaining Code
 When explaining code, use this structure:

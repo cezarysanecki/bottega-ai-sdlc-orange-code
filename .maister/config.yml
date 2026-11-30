@@ -1,0 +1,8 @@
+project:
+  kind: web-app
+  runtime: "Java 22, Node.js 18"
+  exposure: internal
+  data:
+    - postgres
+
+html_output: true
