@@ -9,6 +9,7 @@ export const queryKeys = {
     all: ['patients'] as const,
     list: () => [...queryKeys.patients.all, 'list'] as const,
     detail: (code: string) => [...queryKeys.patients.all, 'detail', code] as const,
+    noShowCount: (code: string) => [...queryKeys.patients.all, 'noShowCount', code] as const,
   },
   providers: {
     all: ['providers'] as const,

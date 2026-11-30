@@ -3,6 +3,7 @@ package com.clinictraining.appointment;
 import com.clinictraining.appointment.model.Appointment;
 import com.clinictraining.appointment.model.AppointmentSlot;
 import com.clinictraining.appointment.model.AppointmentStatus;
+import com.clinictraining.appointment.model.NoShowInfo;
 import com.clinictraining.appointment.model.AppointmentType;
 import com.clinictraining.appointment.model.Room;
 import com.clinictraining.appointment.repository.AppointmentRepository;
@@ -20,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -37,6 +39,7 @@ public class AppointmentService {
     private final ProviderRepository providerRepository;
     private final ClinicClock clinicClock;
     private final MeterRegistry meterRegistry;
+    private final int noShowAlertThreshold;
 
     public AppointmentService(AppointmentRepository appointmentRepository,
                                AppointmentTypeRepository appointmentTypeRepository,
@@ -44,7 +47,8 @@ public class AppointmentService {
                                PatientQueryService patientQueryService,
                                ProviderRepository providerRepository,
                                ClinicClock clinicClock,
-                               MeterRegistry meterRegistry) {
+                               MeterRegistry meterRegistry,
+                               @Value("${clinic.noshow.alert-threshold:3}") int noShowAlertThreshold) {
         this.appointmentRepository = appointmentRepository;
         this.appointmentTypeRepository = appointmentTypeRepository;
         this.roomRepository = roomRepository;
@@ -52,6 +56,17 @@ public class AppointmentService {
         this.providerRepository = providerRepository;
         this.clinicClock = clinicClock;
         this.meterRegistry = meterRegistry;
+        this.noShowAlertThreshold = noShowAlertThreshold;
+    }
+
+    @Transactional(readOnly = true)
+    public NoShowInfo getNoShowCount(String patientCode) {
+        var patient = patientQueryService.findEntity(patientCode);
+        long count = appointmentRepository.countByPatientIdAndStatus(
+                patient.getId(), AppointmentStatus.NO_SHOW);
+        log.debug("Patient {} has {} no-show appointments (threshold: {})",
+                patientCode, count, noShowAlertThreshold);
+        return new NoShowInfo(patientCode, Math.toIntExact(count), count >= noShowAlertThreshold);
     }
 
     @Transactional(readOnly = true)

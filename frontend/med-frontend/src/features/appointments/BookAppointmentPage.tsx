@@ -1,10 +1,12 @@
-import { Typography, Button, Card, Form, Select, DatePicker, Space, Spin } from 'antd';
+import { useState } from 'react';
+import { Typography, Button, Card, Form, Select, DatePicker, Space, Spin, Alert } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { usePatients } from '../patients/hooks/usePatients';
 import { useProviders } from '../providers/hooks/useProviders';
 import { useBookAppointment } from './hooks/useBookAppointment';
 import { useNotification } from '../../app/contexts/NotificationContext';
+import { usePatientNoShowCount } from '../patients/hooks/usePatientNoShowCount';
 
 const { Title } = Typography;
 const { RangePicker } = DatePicker;
@@ -17,6 +19,8 @@ export const BookAppointmentPage = () => {
   const { data: patients, isLoading: loadingPatients } = usePatients();
   const { data: providers, isLoading: loadingProviders } = useProviders();
   const { mutateAsync: bookAppointment, isPending } = useBookAppointment();
+  const [selectedPatientCode, setSelectedPatientCode] = useState<string | undefined>(undefined);
+  const { noShowCount, aboveThreshold } = usePatientNoShowCount(selectedPatientCode ?? '');
 
   const handleSubmit = async (values: any) => {
     try {
@@ -75,6 +79,7 @@ export const BookAppointmentPage = () => {
             >
               <Select
                 showSearch
+                allowClear
                 placeholder="Select patient"
                 optionFilterProp="children"
                 filterOption={(input, option) =>
@@ -84,8 +89,18 @@ export const BookAppointmentPage = () => {
                   value: p.patientCode,
                   label: `${p.firstName} ${p.lastName} (${p.patientCode})`,
                 }))}
+                onChange={(value: string | undefined) => setSelectedPatientCode(value)}
               />
             </Form.Item>
+
+            {aboveThreshold && (
+              <Alert
+                type="warning"
+                showIcon
+                message={`This patient has ${noShowCount} no-shows on record. Please confirm booking.`}
+                style={{ marginBottom: 16 }}
+              />
+            )}
 
             <Form.Item
               label="Provider"

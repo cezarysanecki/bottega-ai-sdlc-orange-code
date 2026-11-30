@@ -1,7 +1,8 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { Typography, Button, Space, Spin, Alert, Tabs } from 'antd';
+import { Typography, Button, Space, Spin, Alert, Tabs, Tag } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { usePatientDetail } from './hooks/usePatientDetail';
+import { usePatientNoShowCount } from './hooks/usePatientNoShowCount';
 import { PatientInfoCard } from './components/PatientInfoCard';
 import { InsuranceCard } from './components/InsuranceCard';
 
@@ -11,6 +12,7 @@ export const PatientDetailPage = () => {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const { data: patient, isLoading, error } = usePatientDetail(code || '');
+  const { noShowCount } = usePatientNoShowCount(code || '');
 
   if (isLoading) {
     return (
@@ -56,9 +58,10 @@ export const PatientDetailPage = () => {
           >
             Back to Patients
           </Button>
-          <Title level={2}>
-            {patient.firstName} {patient.lastName}
-          </Title>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Title level={2}>{patient.firstName} {patient.lastName}</Title>
+            {noShowCount > 0 && <Tag color="orange">{noShowCount} No-Shows</Tag>}
+          </div>
         </div>
         <Tabs items={items} />
       </Space>

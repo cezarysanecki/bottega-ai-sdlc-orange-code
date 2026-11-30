@@ -8,6 +8,7 @@ type Query {
     telehealthSessions: [TelehealthSession!]!
     telehealthSession(vendorSessionId: String!): TelehealthSession
     dashboardStats: DashboardStats!
+    patientNoShowCount(code: String!): NoShowInfo!
 }
 
 type Mutation {
@@ -109,4 +110,10 @@ type DashboardStats {
     activeProviders: Int!
     openInvoices: Int!
     upcomingAppointments: Int!
+}
+
+type NoShowInfo {
+    patientCode: String!
+    noShowCount: Int!
+    aboveThreshold: Boolean!
 }

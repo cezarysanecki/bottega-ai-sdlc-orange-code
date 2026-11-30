@@ -1,0 +1,82 @@
+orchestrator:
+  started_phase: phase-1
+  completed_phases: [phase-1, phase-2, phase-4, phase-5, phase-6, phase-7, phase-8, phase-10, phase-11, phase-12, phase-13, phase-14]
+  failed_phases: []
+  auto_fix_attempts:
+    phase-1: 0
+    phase-2: 0
+    phase-3: 0
+    phase-5: 0
+    phase-7: 0
+    phase-8: 0
+    phase-9: 0
+    phase-11: 0
+  options:
+    spec_audit_enabled: true
+    skip_test_suite: true
+    e2e_enabled: true
+    user_docs_enabled: true
+    code_review_enabled: true
+    pragmatic_review_enabled: true
+    reality_check_enabled: true
+    production_check_enabled: true
+  created: "2026-03-24T00:00:00Z"
+  updated: "2026-03-24T00:00:00Z"
+  task_path: .maister/tasks/development/2026-03-24-patient-noshow-alerts
+  task_ids: {}
+  task_context:
+    risk_level: low-medium
+    clarifications_resolved: true
+    scope_expanded: null
+    architecture_decision: null
+    task_characteristics:
+      has_reproducible_defect: false
+      modifies_existing_code: true
+      creates_new_entities: true
+      involves_data_operations: true
+      ui_heavy: true
+    research_reference:
+      path: null
+      research_question: null
+      research_type: null
+      confidence_level: null
+    phase_summaries:
+      research: {summary: null, key_findings: [], recommended_approach: null}
+      codebase_analysis:
+        key_files: [AppointmentService.java, AppointmentRepository.java, AppointmentStatus.java, Appointment.java, Patient.java, AppointmentController.java, ReminderQueue.java, ReminderMessage.java, AppointmentTable.tsx, useNotificationPolling.ts]
+        primary_language: java
+        summary: "NO_SHOW status already exists in AppointmentStatus enum. Booking flow in AppointmentService.bookAppointment() is the insertion point. ReminderQueue/ReminderJob pattern is reusable for staff alerts. Frontend already has Mark No Show button and notification polling. No existing no-show counting or flagging mechanism exists."
+      clarifications:
+        - "Threshold: 3 no-shows to flag a patient"
+        - "Time window: All-time (no expiration)"
+        - "Alert method: Inline warning banner during booking"
+        - "Patient view: Show no-show count + badge on patient detail page"
+      gap_analysis:
+        integration_points: [AppointmentRepository, ClinicQueryResolver/GraphQL schema, BookAppointmentPage.tsx, PatientDetailPage.tsx, V11 migration]
+        summary: "Feature is additive with low architectural impact. Current state has NO_SHOW status and mark-as-no-show UI but lacks count aggregation, booking warnings, and patient badges. Key gaps: new repository query, new GraphQL query/endpoint, booking flow warning UI, patient detail badge."
+      scope_clarifications:
+        scope_expanded: false
+        summary: "Warning on patient selection (pre-submission). Separate no-show count query. Configurable threshold via application.properties. Fix NO_SHOW tag color to orange/warning."
+      ui_mockups:
+        components_designed: [BookAppointmentPage warning Alert, PatientDetailPage no-show Tag, AppointmentTable NO_SHOW color fix]
+        summary: "3 UI mockups: inline warning Alert below patient Select on booking page, orange Tag badge next to patient name on detail page, NO_SHOW status tag color fix to orange in appointment table. All reuse existing Ant Design patterns."
+      specification:
+        summary: "6 requirements covering no-show count query, booking warning, patient badge, tag color fix, configurable threshold. 17 reusable components, 3 new components. Separate GraphQL query approach, dynamic COUNT, no denormalized counter."
+      architecture_decision: {decision: null, summary: null}
+  verification_context:
+    last_status: passed_with_issues
+    issues_found:
+      - "warning: console.error in usePatientNoShowCount.ts (fixable)"
+      - "warning: no staleTime on no-show count query (fixable)"
+      - "warning: long-to-int cast without overflow guard (fixable)"
+      - "info: no-show count cache not invalidated on mark-no-show (fixable)"
+    fixes_applied: []
+    decisions_made: []
+    reverify_count: 0
+
+task:
+  title: "Patient No-Show Tracking & Staff Alerts"
+  description: "The clinic wants to know which patients frequently miss appointments without canceling. After a certain number of no-shows, the staff should be alerted when that patient books again."
+  status: completed
+  tags: [enhancement, appointment, patient]
+  priority: medium

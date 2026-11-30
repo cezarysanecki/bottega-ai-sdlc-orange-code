@@ -56,6 +56,7 @@ export const AppointmentTable = ({ appointments, loading, error, pagination }: A
     onSuccess: () => {
       message.success('Appointment marked as no-show');
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['patients', 'noShowCount'] });
     },
     onError: () => {
       message.error('Failed to update appointment');
@@ -109,7 +110,7 @@ export const AppointmentTable = ({ appointments, loading, error, pagination }: A
       key: 'status',
       width: 120,
       render: (status) => {
-        const color = status === 'CONFIRMED' ? 'green' : status === 'CANCELLED' ? 'red' : 'blue';
+        const color = status === 'CONFIRMED' ? 'green' : status === 'CANCELLED' ? 'red' : status === 'NO_SHOW' ? 'orange' : 'blue';
         return <Tag color={color}>{status}</Tag>;
       },
     },

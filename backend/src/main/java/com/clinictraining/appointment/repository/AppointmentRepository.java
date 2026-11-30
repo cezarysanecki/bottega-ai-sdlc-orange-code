@@ -37,4 +37,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     @Query("select a from Appointment a left join fetch a.patient left join fetch a.provider left join fetch a.room where a.status = :status order by a.slot.start desc")
     Page<Appointment> findByStatusWithDetails(@Param("status") AppointmentStatus status, Pageable pageable);
+
+    long countByPatientIdAndStatus(Long patientId, AppointmentStatus status);
 }

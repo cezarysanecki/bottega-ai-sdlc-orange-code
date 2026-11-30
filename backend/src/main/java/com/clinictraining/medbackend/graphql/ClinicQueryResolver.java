@@ -2,6 +2,7 @@ package com.clinictraining.medbackend.graphql;
 
 import com.clinictraining.appointment.AppointmentService;
 import com.clinictraining.appointment.model.Appointment;
+import com.clinictraining.appointment.model.NoShowInfo;
 import com.clinictraining.billing.InvoiceService;
 import com.clinictraining.billing.model.Invoice;
 import com.clinictraining.billing.repository.InvoiceRepository;
@@ -84,6 +85,11 @@ public class ClinicQueryResolver {
     @QueryMapping
     public PatientSummaryDto patientByCode(@Argument String code) {
         return patientQueryService.findPatient(code);
+    }
+
+    @QueryMapping
+    public NoShowInfo patientNoShowCount(@Argument String code) {
+        return appointmentService.getNoShowCount(code);
     }
 
     @QueryMapping

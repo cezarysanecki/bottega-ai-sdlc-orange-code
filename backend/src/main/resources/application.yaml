@@ -28,6 +28,10 @@ logging:
     root: INFO
     com.clinictraining: DEBUG
 
+clinic:
+  noshow:
+    alert-threshold: 3
+
 security:
   jwt:
     secret: dev-secret-key-change-in-production
