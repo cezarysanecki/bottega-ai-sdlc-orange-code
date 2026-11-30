@@ -12,11 +12,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.regex.Pattern;
 
 @Component
 public class PatientDirectory {
 
     private static final Logger log = LoggerFactory.getLogger(PatientDirectory.class);
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     @Autowired
     private ClinicClock clinicClock;
@@ -34,6 +36,10 @@ public class PatientDirectory {
 
         if (dateOfBirth == null) {
             throw new IllegalArgumentException("Date of birth is required");
+        }
+
+        if (email != null && !email.isBlank() && !EMAIL_PATTERN.matcher(email).matches()) {
+            throw new IllegalArgumentException("Invalid email address");
         }
 
         Patient patient = new Patient();
