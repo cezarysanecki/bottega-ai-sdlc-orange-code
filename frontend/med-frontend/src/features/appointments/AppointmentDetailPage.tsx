@@ -94,7 +94,7 @@ export const AppointmentDetailPage = () => {
               {appointment.patient?.patientCode || '-'}
             </Descriptions.Item>
             <Descriptions.Item label="Date of Birth">
-              {appointment.patient?.dateOfBirth ? new Date(appointment.patient.dateOfBirth).toLocaleDateString() : '-'}
+              {appointment.patient?.dateOfBirth ? new Date(`${appointment.patient.dateOfBirth}T00:00:00`).toLocaleDateString() : '-'}
             </Descriptions.Item>
             <Descriptions.Item label="Insurance Provider">
               {appointment.patient?.insuranceProvider || '-'}
