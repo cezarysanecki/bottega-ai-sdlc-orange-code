@@ -1,6 +1,7 @@
 import { Card, Typography, Form, Input, DatePicker, Select, Button, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import { patientService } from '../../shared/api/patientService';
 
 const { Title } = Typography;
@@ -69,7 +70,10 @@ export const PatientRegistrationPage = () => {
             label="Date of Birth"
             rules={[{ required: true }]}
           >
-            <DatePicker style={{ width: '100%' }} />
+            <DatePicker
+              style={{ width: '100%' }}
+              disabledDate={(date) => date.isAfter(dayjs(), 'day')}
+            />
           </Form.Item>
 
           <Form.Item name="gender" label="Gender">

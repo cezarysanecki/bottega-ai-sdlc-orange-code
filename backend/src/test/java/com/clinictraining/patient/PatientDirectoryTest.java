@@ -12,6 +12,9 @@ import com.clinictraining.patient.repository.InsurancePlanRepository;
 import com.clinictraining.patient.repository.PatientRepository;
 import com.clinictraining.shared.ClinicClock;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -32,6 +35,48 @@ class PatientDirectoryTest {
 
     @InjectMocks
     private PatientDirectory patientDirectory;
+
+    @BeforeEach
+    void setUp() {
+        when(clinicClock.now()).thenReturn(
+                ZonedDateTime.of(2026, 12, 2, 10, 0, 0, 0, ZoneId.of("Europe/Warsaw")));
+    }
+
+    @Test
+    void rejectsFutureDateOfBirth() {
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> patientDirectory.registerPatient(
+                        "PAT-9000",
+                        "Future",
+                        "Patient",
+                        LocalDate.of(2026, 12, 3),
+                        "OTHER",
+                        null,
+                        null,
+                        null));
+
+        assertEquals("Date of birth cannot be in the future", exception.getMessage());
+        verify(patientRepository, never()).save(any());
+    }
+
+    @Test
+    void acceptsCurrentDateOfBirth() {
+        when(patientRepository.save(any(Patient.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Patient patient = patientDirectory.registerPatient(
+                "PAT-9003",
+                "Current",
+                "Patient",
+                LocalDate.of(2026, 12, 2),
+                "OTHER",
+                null,
+                null,
+                null);
+
+        assertEquals(LocalDate.of(2026, 12, 2), patient.getDateOfBirth());
+        verify(patientRepository).save(patient);
+    }
 
     @Test
     void rejectsInvalidEmailAddress() {

@@ -38,6 +38,10 @@ public class PatientDirectory {
             throw new IllegalArgumentException("Date of birth is required");
         }
 
+        if (dateOfBirth.isAfter(clinicClock.now().toLocalDate())) {
+            throw new IllegalArgumentException("Date of birth cannot be in the future");
+        }
+
         if (email != null && !email.isBlank() && !EMAIL_PATTERN.matcher(email).matches()) {
             throw new IllegalArgumentException("Invalid email address");
         }

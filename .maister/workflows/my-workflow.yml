@@ -1,0 +1,63 @@
+name: my-workflow
+version: 1
+description: "Plan a small repository change, wait for explicit approval, implement and test it, then run an independent implementation audit."
+changes_code: true
+
+inputs:
+  task_description: {type: string, required: true}
+
+display:
+  icons:
+    planning: plan
+    plan-approval: plan
+    implementation: code
+    audit: verify
+  titles:
+    planning: "Implementation planning"
+    plan-approval: "Approve implementation plan"
+    implementation: "Implementation and tests"
+    audit: "Implementation audit"
+  option_labels:
+    plan-approval:
+      approve-plan: "Approve the plan and continue to implementation"
+      revise-plan: "Revise the plan"
+      stop-workflow: "Stop here"
+
+nodes:
+  planning:
+    uses: direct:planning
+    with:
+      task_description: "${inputs.task_description}"
+    outputs:
+      artifacts:
+        plan: planning/implementation-plan.md
+
+  plan-approval:
+    type: gate
+    needs: [planning]
+    ask: "The implementation plan is ready. Continue to implementation?"
+    options:
+      approve-plan: continue
+      revise-plan: {effect: revise, reruns: planning}
+      stop-workflow: stop
+
+  implementation:
+    uses: direct:implementation
+    needs: [plan-approval]
+    with:
+      task_description: "${inputs.task_description}"
+      plan: "${planning.artifacts.plan}"
+    outputs:
+      artifacts:
+        evidence: implementation/execution-evidence.md
+
+  audit:
+    uses: agent:implementation-auditor
+    needs: [implementation]
+    with:
+      task_description: "${inputs.task_description}"
+      plan: "${planning.artifacts.plan}"
+      implementation_evidence: "${implementation.artifacts.evidence}"
+    outputs:
+      values:
+        verdict: {enum: [COMPLETE, INCOMPLETE, BLOCKED]}

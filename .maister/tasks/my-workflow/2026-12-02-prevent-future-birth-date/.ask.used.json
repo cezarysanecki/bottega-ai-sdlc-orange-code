@@ -1,0 +1,34 @@
+{
+  "message": "Done: A focused backend validation and frontend date guard are planned with controlled-clock tests.\nFound: The plan makes PatientDirectory the authoritative boundary, uses ClinicClock for deterministic comparison, adds a DatePicker guard, and verifies future, current, and past dates without changing unrelated registration behavior.\nNext: Implementation and tests\nReview: planning/implementation-plan.md\nDecided by the run:\n- Validate future birth dates in PatientDirectory before persistence. — implementation planning\n- Use ClinicClock as the authoritative source of the current clinic date. — implementation planning\n- Disable future dates in the registration DatePicker as an additional usability guard. — implementation planning\nApprove implementation plan?",
+  "requestedSchema": {
+    "type": "object",
+    "properties": {
+      "decision": {
+        "type": "string",
+        "title": "Implementation planning",
+        "oneOf": [
+          {
+            "const": "approve-plan",
+            "title": "Approve the plan and continue to implementation — The plan covers authoritative validation, user-facing prevention, focused tests, and preserves existing behavior. (Recommended)"
+          },
+          {
+            "const": "revise-plan",
+            "title": "Revise the plan — re-runs implementation planning with your note"
+          },
+          {
+            "const": "stop-workflow",
+            "title": "Stop here — keeps everything written so far"
+          },
+          {
+            "const": "more-details",
+            "title": "More details"
+          }
+        ],
+        "default": "approve-plan"
+      }
+    },
+    "required": [
+      "decision"
+    ]
+  }
+}
